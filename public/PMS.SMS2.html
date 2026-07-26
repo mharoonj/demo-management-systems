@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iDoctorAccess — PMS & SMS Integrated Healthcare Platform</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --primary: #2563eb; --primary-dark: #1d4ed8; --primary-light: #dbeafe;
+  --success: #16a34a; --success-dark: #15803d; --success-light: #dcfce7;
+  --danger: #dc2626; --danger-dark: #b91c1c; --danger-light: #fee2e2;
+  --warning: #f59e0b; --warning-dark: #b45309; --warning-light: #fef3c7;
+  --info: #0891b2; --info-light: #cffafe;
+  --purple: #7c3aed; --purple-dark: #6d28d9; --purple-light: #ede9fe;
+  --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
+  --gray-300: #d1d5db; --gray-400: #9ca3af; --gray-500: #6b7280;
+  --gray-600: #4b5563; --gray-700: #374151; --gray-800: #1f2937; --gray-900: #111827;
+  --white: #ffffff; --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+  --radius: 8px; --radius-md: 12px; --radius-lg: 16px;
+  --sidebar-width: 260px; --sidebar-collapsed: 70px; --topbar-height: 60px;
+  --transition: all 0.2s ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--gray-100); color: var(--gray-800); line-height: 1.5; overflow-x: hidden; }
+
+/* LANDING PAGE */
+.landing-page { min-height: 100vh; display: flex; flex-direction: column; }
+.landing-header { height: 64px; background: var(--white); border-bottom: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between; padding: 0 40px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+.landing-header .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--gray-900); }
+.landing-header .brand i { font-size: 28px; color: var(--primary); }
+.landing-hero { flex: 1; display: flex; align-items: center; justify-content: center; padding: 100px 40px 40px; gap: 60px; max-width: 1400px; margin: 0 auto; width: 100%; }
+.landing-left { flex: 1; max-width: 520px; }
+.landing-left h1 { font-size: 40px; font-weight: 800; color: var(--gray-900); line-height: 1.15; margin-bottom: 16px; }
+.landing-left h1 span { color: var(--primary); }
+.landing-left p { font-size: 16px; color: var(--gray-500); margin-bottom: 28px; line-height: 1.6; }
+.landing-cards { display: flex; gap: 24px; flex: 1; justify-content: center; }
+.portal-card { background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 36px 32px; width: 340px; text-align: center; cursor: pointer; transition: var(--transition); border: 2px solid transparent; position: relative; overflow: hidden; }
+.portal-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+.portal-card.pms { border-color: var(--success); }
+.portal-card.sms { border-color: var(--purple); }
+.portal-card .icon-wrap { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 28px; }
+.portal-card.pms .icon-wrap { background: var(--success-light); color: var(--success); }
+.portal-card.sms .icon-wrap { background: var(--purple-light); color: var(--purple); }
+.portal-card h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.portal-card.pms h3 { color: var(--success); }
+.portal-card.sms h3 { color: var(--purple); }
+.portal-card p { font-size: 14px; color: var(--gray-500); margin-bottom: 20px; }
+.portal-card .btn-enter { width: 100%; padding: 12px; border-radius: var(--radius); font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: var(--transition); color: var(--white); }
+.portal-card.pms .btn-enter { background: var(--success); }
+.portal-card.pms .btn-enter:hover { background: var(--success-dark); }
+.portal-card.sms .btn-enter { background: var(--purple); }
+.portal-card.sms .btn-enter:hover { background: var(--purple-dark); }
+
+/* APP LAYOUT */
+.app-layout { display: none; min-height: 100vh; }
+.app-layout.active { display: flex; }
+
+.sidebar { width: var(--sidebar-width); background: var(--white); border-right: 1px solid var(--gray-200); height: 100vh; position: fixed; left: 0; top: 0; display: flex; flex-direction: column; transition: var(--transition); z-index: 100; }
+body.sidebar-collapsed .sidebar { width: var(--sidebar-collapsed); }
+.sidebar-header { height: var(--topbar-height); display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid var(--gray-100); gap: 10px; }
+.sidebar-header i { font-size: 24px; }
+.sidebar-header.pms i { color: var(--success); }
+.sidebar-header.sms i { color: var(--purple); }
+.sidebar-header h2 { font-size: 16px; font-weight: 700; color: var(--gray-900); white-space: nowrap; }
+body.sidebar-collapsed .sidebar-header h2 { display: none; }
+.sidebar-toggle { margin-left: auto; background: none; border: none; font-size: 18px; color: var(--gray-500); cursor: pointer; padding: 4px; }
+body.sidebar-collapsed .sidebar-toggle { margin: 0 auto; }
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; margin: 2px 10px; border-radius: var(--radius); cursor: pointer; transition: var(--transition); color: var(--gray-600); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.nav-item:hover { background: var(--gray-50); color: var(--gray-800); }
+.nav-item.active { background: var(--primary-light); color: var(--primary); }
+.nav-item i { font-size: 18px; width: 24px; text-align: center; }
+body.sidebar-collapsed .nav-item { padding: 12px 0; justify-content: center; margin: 2px 8px; }
+body.sidebar-collapsed .nav-item span { display: none; }
+.sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--gray-100); font-size: 11px; color: var(--gray-400); text-align: center; }
+body.sidebar-collapsed .sidebar-footer { display: none; }
+
+.topbar { height: var(--topbar-height); background: var(--white); border-bottom: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: fixed; top: 0; right: 0; left: var(--sidebar-width); z-index: 99; transition: var(--transition); }
+body.sidebar-collapsed .topbar { left: var(--sidebar-collapsed); }
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-left h3 { font-size: 16px; font-weight: 600; color: var(--gray-800); }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-success { background: var(--success-light); color: var(--success); }
+.badge-purple { background: var(--purple-light); color: var(--purple); }
+.badge-danger { background: var(--danger-light); color: var(--danger); }
+.badge-warning { background: var(--warning-light); color: var(--warning-dark); }
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.user-menu { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.user-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--white); }
+.user-avatar.pms { background: var(--success); }
+.user-avatar.sms { background: var(--purple); }
+.user-info { text-align: right; }
+.user-info .name { font-size: 13px; font-weight: 600; color: var(--gray-800); display: block; }
+.user-info .role { font-size: 11px; color: var(--gray-500); }
+.logout-btn { background: none; border: none; color: var(--gray-400); font-size: 18px; cursor: pointer; padding: 6px; border-radius: var(--radius); transition: var(--transition); }
+.logout-btn:hover { color: var(--danger); background: var(--danger-light); }
+
+.main-content { margin-left: var(--sidebar-width); margin-top: var(--topbar-height); padding: 24px; min-height: calc(100vh - var(--topbar-height)); transition: var(--transition); }
+body.sidebar-collapsed .main-content { margin-left: var(--sidebar-collapsed); }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.page-header h2 { font-size: 22px; font-weight: 700; color: var(--gray-900); }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: var(--transition); font-family: inherit; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-primary { background: var(--primary); color: var(--white); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-secondary { background: var(--gray-200); color: var(--gray-700); }
+.btn-secondary:hover { background: var(--gray-300); }
+.btn-success { background: var(--success); color: var(--white); }
+.btn-success:hover { background: var(--success-dark); }
+.btn-danger { background: var(--danger); color: var(--white); }
+.btn-danger:hover { background: var(--danger-dark); }
+.btn-purple { background: var(--purple); color: var(--white); }
+.btn-purple:hover { background: var(--purple-dark); }
+
+/* CARDS & TABLES */
+.card { background: var(--white); border-radius: var(--radius-md); box-shadow: var(--shadow); border: 1px solid var(--gray-100); margin-bottom: 20px; overflow: hidden; }
+.card-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: space-between; }
+.card-header h3 { font-size: 15px; font-weight: 600; color: var(--gray-800); }
+.card-body { padding: 20px; }
+.card-body.p-0 { padding: 0; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table thead th { text-align: left; padding: 12px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--gray-500); background: var(--gray-50); border-bottom: 1px solid var(--gray-200); white-space: nowrap; }
+.data-table tbody td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+
+/* STATUS */
+.status { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+.status.active, .status.clocked_in, .status.dispensed, .status.completed, .status.delivered, .status.shipped { background: var(--success-light); color: var(--success); }
+.status.inactive, .status.clocked_out, .status.cancelled { background: var(--danger-light); color: var(--danger); }
+.status.pending, .status.unpaid { background: var(--warning-light); color: var(--warning-dark); }
+
+/* CLOCK WIDGET */
+.clock-widget { background: linear-gradient(135deg, #1f2937 0%, #111827 100%); color: var(--white); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; box-shadow: var(--shadow-md); }
+.clock-widget-info h3 { font-size: 20px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.clock-widget-info p { font-size: 13px; color: var(--gray-300); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; backdrop-filter: blur(4px); }
+.modal-overlay.active { display: flex; }
+.modal-container { background: var(--white); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; }
+.modal-header { padding: 20px 24px; border-bottom: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between; }
+.modal-close { background: none; border: none; font-size: 20px; color: var(--gray-400); cursor: pointer; }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--gray-200); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* TOAST */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 14px 18px; display: flex; align-items: center; gap: 12px; min-width: 280px; max-width: 400px; border-left: 4px solid var(--primary); }
+.toast.success { border-left-color: var(--success); }
+.toast.error { border-left-color: var(--danger); }
+.toast.info { border-left-color: var(--info); }
+.toast.warning { border-left-color: var(--warning); }
+
+/* FORM & CHIPS */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 4px; }
+.form-control { width: 100%; padding: 10px 12px; border: 2px solid var(--gray-200); border-radius: 8px; font-size: 14px; font-family: inherit; }
+
+.quick-autofill-box { background: var(--gray-50); border: 1px dashed var(--gray-300); border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px; }
+.quick-autofill-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.autofill-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 16px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+.autofill-chip.pms-chip { background: var(--success-light); color: var(--success); }
+.autofill-chip.sms-chip { background: var(--purple-light); color: var(--purple); }
+.autofill-chip.super-chip { background: var(--warning-light); color: var(--warning-dark); }
+
+/* INVENTORY & CATALOG */
+.inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.inv-card { background: var(--white); border-radius: var(--radius); border: 1.5px solid var(--gray-200); padding: 16px; }
+.inv-name { font-weight: 600; font-size: 14px; color: var(--gray-800); }
+.inv-stock { font-size: 20px; font-weight: 700; color: var(--primary); margin: 8px 0; }
+
+.price-tag { display: inline-flex; flex-direction: column; padding: 6px 12px; border-radius: var(--radius); background: var(--gray-50); }
+.price-tag .label { font-size: 10px; color: var(--gray-400); text-transform: uppercase; }
+.price-tag .value { font-size: 15px; font-weight: 700; color: var(--gray-800); }
+
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi-card { background: var(--white); border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow); border: 1px solid var(--gray-100); }
+.kpi-card .kpi-label { font-size: 11px; color: var(--gray-500); text-transform: uppercase; font-weight: 600; }
+.kpi-card .kpi-value { font-size: 24px; font-weight: 700; color: var(--gray-900); }
+
+/* LOGIN PAGE */
+.login-page { min-height: 100vh; display: none; align-items: center; justify-content: center; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #1e40af 100%); padding: 20px; }
+.login-page.active { display: flex; }
+.login-container { background: var(--white); border-radius: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.15); width: 100%; max-width: 480px; padding: 36px 32px; }
+.login-brand { text-align: center; margin-bottom: 20px; }
+.login-btn { width: 100%; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 600; border: none; cursor: pointer; color: var(--white); background: var(--primary); margin-top: 8px; }
+
+/* RECEIPT */
+.receipt { background: var(--white); border: 1px dashed var(--gray-300); border-radius: var(--radius); padding: 20px; max-width: 380px; margin: 0 auto; font-family: monospace; }
+.receipt-header { text-align: center; border-bottom: 1px dashed var(--gray-300); padding-bottom: 12px; margin-bottom: 12px; }
+.receipt-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 12px; }
+.receipt-row.total { font-size: 14px; font-weight: 700; border-top: 1px dashed var(--gray-800); border-bottom: 1px dashed var(--gray-800); margin-top: 8px; padding: 8px 0; }
+.quick-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+.quick-action-btn { display: flex; align-items: center; gap: 10px; padding: 14px 20px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color: var(--gray-700); cursor: pointer; transition: var(--transition); box-shadow: var(--shadow); }
+.quick-action-btn:hover { box-shadow: var(--shadow-md); border-color: var(--primary); color: var(--primary); }
+
+</style>
+</head>
+<body>
+
+<!-- LANDING PAGE -->
+<div id="landingPage" class="landing-page">
+  <div class="landing-header">
+    <div class="brand"><i class="fas fa-hospital-alt"></i> iDoctorAccess Enterprise</div>
+    <div style="font-size:13px;color:var(--gray-500);">Integrated PMS & SMS Workstreams</div>
+  </div>
+  <div class="landing-hero">
+    <div class="landing-left">
+      <h1>Healthcare <span>Management System</span></h1>
+      <p>Role-Based Access Control, GPS Geofence Attendance, Inventory Management, POS Dispensing, and direct Doctor Prescriptions/Device Orders integration.</p>
+    </div>
+    <div class="landing-cards">
+      <div class="portal-card pms" onclick="showLogin('pms')">
+        <div class="icon-wrap"><i class="fas fa-prescription-bottle-alt"></i></div>
+        <h3>Pharmacy Portal</h3>
+        <p>Dispensing, Medical History, GPS Timecard & Inventory</p>
+        <button class="btn-enter" onclick="event.stopPropagation(); showLogin('pms')">Enter PMS Portal</button>
+      </div>
+      <div class="portal-card sms" onclick="showLogin('sms')">
+        <div class="icon-wrap"><i class="fas fa-truck-loading"></i></div>
+        <h3>Supplier Portal</h3>
+        <p>Wholesale Distribution, Devices, Orders & Staff</p>
+        <button class="btn-enter" onclick="event.stopPropagation(); showLogin('sms')">Enter SMS Portal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-page">
+  <div class="login-container">
+    <div class="login-brand">
+      <h1>iDoctorAccess Sign In</h1>
+      <div style="font-size:12px;color:var(--gray-500);">Select a quick-fill role chip:</div>
+    </div>
+
+    <!-- QUICK DEMO AUTO-FILL CHIPS FOR ALL ROLES -->
+    <div class="quick-autofill-box">
+      <div style="font-size:11px;font-weight:700;color:var(--gray-600);"><i class="fas fa-crown"></i> SUPER ADMIN (Store Accounts Only):</div>
+      <div class="quick-autofill-chips">
+        <span class="autofill-chip super-chip" onclick="autoFillLogin('pms', 'PS1', 'super_admin', 'superadmin@idoctoraccess.ng', 'super123')">Super Admin</span>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--gray-600);margin-top:8px;"><i class="fas fa-user-shield"></i> STORE ADMINS (Store Employees Only):</div>
+      <div class="quick-autofill-chips">
+        <span class="autofill-chip pms-chip" onclick="autoFillLogin('pms', 'PS1', 'pms_admin', 'pmsadmin@healthplus.lagos', 'admin123')">PMS Store Admin</span>
+        <span class="autofill-chip sms-chip" onclick="autoFillLogin('sms', 'SC1', 'sms_admin', 'admin@medequip.ng', 'sms123')">SMS Supplier Admin</span>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--gray-600);margin-top:8px;"><i class="fas fa-users"></i> OPERATIONAL STAFF ROLES:</div>
+      <div class="quick-autofill-chips">
+        <span class="autofill-chip pms-chip" onclick="autoFillLogin('pms', 'PS1', 'pharmacist', 'pharmacist@healthplus.lagos', 'pms123')">Pharmacist</span>
+        <span class="autofill-chip pms-chip" onclick="autoFillLogin('pms', 'PS1', 'pharmacy_tech', 'tech@healthplus.lagos', 'pms123')">Pharmacy Tech</span>
+        <span class="autofill-chip pms-chip" onclick="autoFillLogin('pms', 'PS1', 'store_manager', 'manager@healthplus.lagos', 'pms123')">Store Manager</span>
+        <span class="autofill-chip sms-chip" onclick="autoFillLogin('sms', 'SC1', 'sales_rep', 'sales@medequip.ng', 'sms123')">Sales Rep</span>
+        <span class="autofill-chip sms-chip" onclick="autoFillLogin('sms', 'SC1', 'warehouse_mgr', 'warehouse@medequip.ng', 'sms123')">Warehouse Mgr</span>
+        <span class="autofill-chip sms-chip" onclick="autoFillLogin('sms', 'SC1', 'accountant', 'accounts@medequip.ng', 'sms123')">Accountant</span>
+      </div>
+    </div>
+
+    <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
+      <div class="form-group">
+        <label for="loginSystem">System Workstream</label>
+        <select id="loginSystem" class="form-control" onchange="onSystemChange()" required>
+          <option value="">-- Choose System --</option>
+          <option value="pms">Pharmacy Management System (PMS)</option>
+          <option value="sms">Supplier Management System (SMS)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="loginBusiness">Facility / Store</label>
+        <select id="loginBusiness" class="form-control" onchange="onBusinessChange()" required>
+          <option value="">-- Select Business --</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="loginRole">Role Level</label>
+        <select id="loginRole" class="form-control" onchange="onRoleChange()" required>
+          <option value="">-- Select Role --</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" class="form-control" required>
+      </div>
+
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" class="form-control" required>
+      </div>
+
+      <button type="submit" class="login-btn"><i class="fas fa-sign-in-alt"></i> Access Workstream</button>
+    </form>
+  </div>
+</div>
+
+<!-- PMS APP LAYOUT -->
+<div id="pmsAppLayout" class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header pms">
+      <i class="fas fa-prescription-bottle-alt"></i>
+      <h2>PMS Portal</h2>
+      <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav" id="pmsSidebarNav"></nav>
+    <div class="sidebar-footer"><span>PMS v2.0 | iDoctorAccess</span></div>
+  </aside>
+  <header class="topbar">
+    <div class="topbar-left">
+      <h3 id="pmsPageTitle">Dashboard</h3>
+      <span class="badge badge-success" id="pmsStoreBadge">HealthPlus</span>
+    </div>
+    <div class="topbar-right">
+      <span id="pmsStoreName" style="font-size:13px;color:var(--gray-600);">HealthPlus Pharmacy</span>
+      <div class="user-menu">
+        <div class="user-avatar pms" id="pmsUserAvatar">U</div>
+        <div class="user-info">
+          <span class="name" id="pmsUserName">User</span>
+          <span class="role" id="pmsUserRole">Role</span>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </header>
+  <main class="main-content" id="pmsMainContent"></main>
+</div>
+
+<!-- SMS APP LAYOUT -->
+<div id="smsAppLayout" class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header sms">
+      <i class="fas fa-truck-loading"></i>
+      <h2>SMS Portal</h2>
+      <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav" id="smsSidebarNav"></nav>
+    <div class="sidebar-footer"><span>SMS v2.0 | iDoctorAccess</span></div>
+  </aside>
+  <header class="topbar">
+    <div class="topbar-left">
+      <h3 id="smsPageTitle">Dashboard</h3>
+      <span class="badge badge-purple" id="smsCompanyBadge">MedEquip</span>
+    </div>
+    <div class="topbar-right">
+      <span id="smsCompanyName" style="font-size:13px;color:var(--gray-600);">MedEquip NG</span>
+      <div class="user-menu">
+        <div class="user-avatar sms" id="smsUserAvatar">U</div>
+        <div class="user-info">
+          <span class="name" id="smsUserName">User</span>
+          <span class="role" id="smsUserRole">Role</span>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </header>
+  <main class="main-content" id="smsMainContent"></main>
+</div>
+
+<!-- TOAST & MODAL CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-container" id="modalContainer" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modalTitle">Modal Title</h3>
+      <button class="modal-close" onclick="closeModalDirect()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<script>
+// DATA MODELS & STATE
+// ============================================
+
+let pmsStores = [
+  { id: 'PS1', name: 'HealthPlus Pharmacy Lekki', location: 'Lekki, Lagos', license: 'PHARM-LG-001', status: 'active', lat: 6.4500, lng: 3.4700, radiusMeters: 500 },
+  { id: 'PS2', name: 'HealthPlus Pharmacy Ikeja', location: 'Ikeja, Lagos', license: 'PHARM-LG-042', status: 'active', lat: 6.6000, lng: 3.3500, radiusMeters: 500 }
+];
+
+let smsCompanies = [
+  { id: 'SC1', name: 'MedEquip Nigeria Ltd', location: 'Port Harcourt', license: 'SUP-PH-001', status: 'active', lat: 4.8156, lng: 7.0498, radiusMeters: 500 },
+  { id: 'SC2', name: 'Nigerian Medical Supplies Ltd', location: 'Lagos', license: 'SUP-LG-042', status: 'active', lat: 6.5244, lng: 3.3792, radiusMeters: 500 }
+];
+
+let pmsUsers = [
+  { id: 'PU0', name: 'Platform Super Admin', email: 'superadmin@idoctoraccess.ng', role: 'super_admin', storeId: 'PS1', initials: 'SA', status: 'active', password: 'super123' },
+  { id: 'PU1', name: 'Pharm. Adaobi Nwosu', email: 'pharmacist@healthplus.lagos', role: 'pharmacist', storeId: 'PS1', initials: 'AN', status: 'active', password: 'pms123' },
+  { id: 'PU2', name: 'John Eze', email: 'tech@healthplus.lagos', role: 'pharmacy_tech', storeId: 'PS1', initials: 'JE', status: 'active', password: 'pms123' },
+  { id: 'PU3', name: 'Manager Chioma Okafor', email: 'manager@healthplus.lagos', role: 'store_manager', storeId: 'PS1', initials: 'CO', status: 'active', password: 'pms123' },
+  { id: 'PU4', name: 'PMS Store Admin', email: 'pmsadmin@healthplus.lagos', role: 'pms_admin', storeId: 'PS1', initials: 'PA', status: 'active', password: 'admin123' }
+];
+
+let smsUsers = [
+  { id: 'SU0', name: 'Platform Super Admin', email: 'superadmin@idoctoraccess.ng', role: 'super_admin', companyId: 'SC1', initials: 'SA', status: 'active', password: 'super123' },
+  { id: 'SU1', name: 'Tunde Bakare', email: 'admin@medequip.ng', role: 'sms_admin', companyId: 'SC1', initials: 'TB', status: 'active', password: 'sms123' },
+  { id: 'SU2', name: 'Chuka Obi', email: 'sales@medequip.ng', role: 'sales_rep', companyId: 'SC1', initials: 'CO', status: 'active', password: 'sms123' },
+  { id: 'SU3', name: 'Amina Yusuf', email: 'warehouse@medequip.ng', role: 'warehouse_mgr', companyId: 'SC1', initials: 'AY', status: 'active', password: 'sms123' },
+  { id: 'SU4', name: 'Dr. Ngozi Eze', email: 'accounts@medequip.ng', role: 'accountant', companyId: 'SC1', initials: 'NE', status: 'active', password: 'sms123' }
+];
+
+let pmsInventory = [
+  { id: 'PM1', name: 'Paracetamol 500mg', code: 'PAR-500', category: 'medication', subcategory: 'Analgesic', stock: 450, maxStock: 500, unit: 'Tablets', reorderPoint: 100, purchasePrice: 5.50, retailPrice: 15.00, storeId: 'PS1', expiryDate: '2027-06-01', batchNumber: 'B20250115' },
+  { id: 'PM2', name: 'Amoxicillin 250mg', code: 'AMX-250', category: 'medication', subcategory: 'Antibiotic', stock: 320, maxStock: 400, unit: 'Capsules', reorderPoint: 80, purchasePrice: 12.00, retailPrice: 35.00, storeId: 'PS1', expiryDate: '2026-12-15', batchNumber: 'B20250201' },
+  { id: 'PM3', name: 'Ceftriaxone 1g Injection', code: 'CFT-1G', category: 'medication', subcategory: 'Antibiotic', stock: 45, maxStock: 200, unit: 'Vials', reorderPoint: 50, purchasePrice: 850.00, retailPrice: 1850.00, storeId: 'PS1', expiryDate: '2026-08-30', batchNumber: 'B20250310' },
+  { id: 'PG1', name: 'Hand Sanitizer 500ml', code: 'HS-500', category: 'non_medication', subcategory: 'Hygiene', stock: 85, maxStock: 200, unit: 'Bottles', reorderPoint: 30, purchasePrice: 350.00, retailPrice: 800.00, storeId: 'PS1', expiryDate: '2028-01-01', batchNumber: 'B20250130' },
+  { id: 'PG2', name: 'Digital BP Monitor', code: 'BPM-DIG', category: 'non_medication', subcategory: 'Device', stock: 15, maxStock: 40, unit: 'Units', reorderPoint: 5, purchasePrice: 8500.00, retailPrice: 18500.00, storeId: 'PS1', expiryDate: '2030-01-01', batchNumber: 'B20250305' }
+];
+
+let smsCatalog = [
+  { id: 'SP1', companyId: 'SC1', name: 'Pulse Oximeter - Finger Clip', category: 'Medical Device', wholesalePrice: 5500.00, retailPrice: 8500.00, minOrderQty: 10, stockAvailable: 500, unit: 'units', description: 'Fingertip pulse oximeter with OLED display', sku: 'POX-FC-01' },
+  { id: 'SP2', companyId: 'SC1', name: 'Digital BP Monitor', category: 'Medical Device', wholesalePrice: 12000.00, retailPrice: 18500.00, minOrderQty: 5, stockAvailable: 200, unit: 'units', description: 'Automatic upper arm BP monitor', sku: 'BPM-UA-02' },
+  { id: 'SP3', companyId: 'SC1', name: 'Infusion Pump (Basic)', category: 'Medical Supply', wholesalePrice: 185000.00, retailPrice: 280000.00, minOrderQty: 2, stockAvailable: 50, unit: 'units', description: 'Volumetric infusion pump', sku: 'INF-BS-03' }
+];
+
+let smsCustomers = [
+  { id: 'C1', name: 'HealthPlus Pharmacy Lekki', type: 'pharmacy', location: 'Lekki, Lagos', contact: 'Pharm. Adaobi Nwosu', phone: '+234-1-234-5678', email: 'lekki@healthplus.ng', creditLimit: 500000, outstandingBalance: 125000, totalOrders: 45, totalRevenue: 2850000, status: 'active' }
+];
+
+let pmsExternalOrders = [
+  { id: 'EO1', orderRef: 'IDOCTOR-RX-001', orderType: 'Prescription', source: 'iDoctorAccess App', patientName: 'John Okonkwo', patientPhone: '+234-803-123-4567', doctorName: 'Dr. Chinedu Nwosu', hospitalName: 'Central Hospital Lagos', items: [{ itemId: 'PM3', name: 'Ceftriaxone 1g Injection', qty: 14, unitPrice: 1850.00 }], total: 25900.00, status: 'pending', orderDate: '2026-07-22T10:30:00Z', pickupType: 'delivery' }
+];
+
+let smsOrders = [
+  { id: 'SO1', customerId: 'C1', companyId: 'SC1', doctorOrderRef: 'IDOCTOR-RX-001', orderType: 'Medical Device', items: [{ productId: 'SP1', name: 'Pulse Oximeter', qty: 20, unitPrice: 5500.00 }], total: 110000.00, status: 'delivered', orderDate: '2026-07-20T10:00:00Z', paymentStatus: 'paid', invoiceNo: 'INV-SC1-001' }
+];
+
+let pmsDispensingRecords = [
+  { id: 'DR1', patientName: 'Grace Udo', patientPhone: '+234-701-234-5678', items: [{ itemId: 'PM1', name: 'Paracetamol 500mg', qty: 30, unitPrice: 15.00 }], total: 450.00, paymentMethod: 'cash', status: 'completed', date: '2026-07-22T09:00:00Z', dispensedBy: 'Pharm. Adaobi Nwosu', receiptNo: 'RCP-20260722-001' }
+];
+
+let pmsPurchaseOrders = [
+  { id: 'PPO1', supplierId: 'S1', items: [{ itemId: 'PM1', name: 'Paracetamol 500mg', qty: 200, unitPrice: 5.50 }], total: 1100.00, status: 'delivered', orderDate: '2026-07-15T10:00:00Z' }
+];
+
+let attendanceLogs = [
+  { id: 'LOG1', userId: 'PU1', userName: 'Pharm. Adaobi Nwosu', role: 'pharmacist', storeId: 'PS1', system: 'pms', clockInTime: '2026-07-22T08:00:00Z', clockOutTime: null, distanceMeters: 24, status: 'clocked_in' }
+];
+
+const roleCredentialsMap = {
+  'super_admin': { email: 'superadmin@idoctoraccess.ng', password: 'super123' },
+  'pms_admin': { email: 'pmsadmin@healthplus.lagos', password: 'admin123' },
+  'pharmacist': { email: 'pharmacist@healthplus.lagos', password: 'pms123' },
+  'pharmacy_tech': { email: 'tech@healthplus.lagos', password: 'pms123' },
+  'store_manager': { email: 'manager@healthplus.lagos', password: 'pms123' },
+  'sms_admin': { email: 'admin@medequip.ng', password: 'sms123' },
+  'sales_rep': { email: 'sales@medequip.ng', password: 'sms123' },
+  'warehouse_mgr': { email: 'warehouse@medequip.ng', password: 'sms123' },
+  'accountant': { email: 'accounts@medequip.ng', password: 'sms123' }
+};
+
+let currentUser = null;
+let currentStore = null;
+let currentCompany = null;
+let currentSystem = null;
+let currentView = 'dashboard';
+let sidebarCollapsed = false;
+
+const $ = id => document.getElementById(id);
+const getStore = sid => pmsStores.find(s => s.id === sid);
+const getCompany = cid => smsCompanies.find(c => c.id === cid);
+const getPMSItem = iid => pmsInventory.find(i => i.id === iid);
+const formatCurrency = (n) => '₦' + (n || 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const receiptNum = () => 'RCP-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + String(Math.floor(Math.random()*900)+100).padStart(3,'0');
+
+function showToast(message, type = 'success', title = '') {
+  const container = $('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.innerHTML = `<div class="toast-content"><div class="toast-title">${title || type.toUpperCase()}</div><div class="toast-message">${message}</div></div>`;
+  container.appendChild(toast);
+  setTimeout(() => { if(toast.parentElement) toast.remove(); }, 4000);
+}
+
+function openModal(title, bodyHtml, footerHtml) {
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = bodyHtml;
+  $('modalFooter').innerHTML = footerHtml || '<button class="btn btn-secondary" onclick="closeModalDirect()">Close</button>';
+  $('modalOverlay').classList.add('active');
+}
+function closeModalDirect() { $('modalOverlay').classList.remove('active'); }
+function closeModal(e) { if (e.target === $('modalOverlay')) closeModalDirect(); }
+function toggleSidebar() { sidebarCollapsed = !sidebarCollapsed; document.body.classList.toggle('sidebar-collapsed', sidebarCollapsed); }
+
+function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371e3;
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLon = (lon2 - lon1) * rad;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return Math.round(R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))));
+}
+
+// LOGIN & ROLE AUTO-FILL
+function autoFillLogin(system, busId, role, email, pass) {
+  $('loginSystem').value = system;
+  onSystemChange();
+  $('loginBusiness').value = busId;
+  onBusinessChange();
+  $('loginRole').value = role;
+  $('loginEmail').value = email;
+  $('loginPassword').value = pass;
+  showToast(`Loaded ${role.replace('_',' ').toUpperCase()} credentials`, 'info');
+}
+
+function onSystemChange() {
+  const sys = $('loginSystem').value;
+  const busSel = $('loginBusiness');
+  busSel.innerHTML = '<option value="">-- Select Facility --</option>';
+  if(sys === 'pms') {
+    pmsStores.forEach(s => busSel.innerHTML += `<option value="${s.id}">${s.name}</option>`);
+  } else if(sys === 'sms') {
+    smsCompanies.forEach(c => busSel.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+  }
+}
+
+function onBusinessChange() {
+  const sys = $('loginSystem').value;
+  const roleSel = $('loginRole');
+  roleSel.innerHTML = '<option value="">-- Select Role --</option>';
+  roleSel.innerHTML += '<option value="super_admin">Super Admin (Platform Level)</option>';
+  if(sys === 'pms') {
+    roleSel.innerHTML += '<option value="pms_admin">Store Admin</option><option value="pharmacist">Pharmacist</option><option value="pharmacy_tech">Pharmacy Tech</option><option value="store_manager">Store Manager</option>';
+  } else {
+    roleSel.innerHTML += '<option value="sms_admin">Store Admin</option><option value="sales_rep">Sales Rep</option><option value="warehouse_mgr">Warehouse Mgr</option><option value="accountant">Accountant</option>';
+  }
+}
+
+function onRoleChange() {
+  const r = $('loginRole').value;
+  if(roleCredentialsMap[r]) {
+    $('loginEmail').value = roleCredentialsMap[r].email;
+    $('loginPassword').value = roleCredentialsMap[r].password;
+  }
+}
+
+function handleLogin() {
+  const sys = $('loginSystem').value;
+  const bus = $('loginBusiness').value;
+  const role = $('loginRole').value;
+  const email = $('loginEmail').value;
+  const pass = $('loginPassword').value;
+
+  if(!sys || !bus || !role || !email || !pass) {
+    showToast('All fields are required', 'error'); return;
+  }
+
+  currentSystem = sys;
+  if(sys === 'pms') {
+    currentUser = pmsUsers.find(u => u.email === email) || { id:'U1', name: role.toUpperCase(), email, role, storeId: bus, initials:'US' };
+    currentStore = getStore(bus) || pmsStores[0];
+    enterPMS();
+  } else {
+    currentUser = smsUsers.find(u => u.email === email) || { id:'U2', name: role.toUpperCase(), email, role, companyId: bus, initials:'US' };
+    currentCompany = getCompany(bus) || smsCompanies[0];
+    enterSMS();
+  }
+  showToast(`Signed in as ${currentUser.role.replace('_',' ').toUpperCase()}`, 'success');
+}
+
+function showLanding() {
+  $('landingPage').style.display = 'flex';
+  $('loginPage').style.display = 'none';
+  $('pmsAppLayout').style.display = 'none';
+  $('smsAppLayout').style.display = 'none';
+}
+function showLogin(sys) {
+  $('landingPage').style.display = 'none';
+  $('loginPage').style.display = 'flex';
+  if(sys) { $('loginSystem').value = sys; onSystemChange(); }
+}
+function handleLogout() { showLanding(); }
+
+function enterPMS() {
+  $('loginPage').style.display = 'none';
+  $('pmsAppLayout').style.display = 'flex';
+  $('pmsStoreBadge').textContent = currentStore.name.split(' ')[0];
+  $('pmsStoreName').textContent = currentStore.name;
+  $('pmsUserName').textContent = currentUser.name;
+  $('pmsUserRole').textContent = currentUser.role.replace('_',' ').toUpperCase();
+  renderPMSSidebar();
+  navigateTo('dashboard');
+}
+
+function enterSMS() {
+  $('loginPage').style.display = 'none';
+  $('smsAppLayout').style.display = 'flex';
+  $('smsCompanyBadge').textContent = currentCompany.name.split(' ')[0];
+  $('smsCompanyName').textContent = currentCompany.name;
+  $('smsUserName').textContent = currentUser.name;
+  $('smsUserRole').textContent = currentUser.role.replace('_',' ').toUpperCase();
+  renderSMSSidebar();
+  navigateTo('dashboard');
+}
+
+// SIDEBAR NAV RENDER
+function renderPMSSidebar() {
+  const nav = $('pmsSidebarNav');
+  let items = [{ id: 'dashboard', icon: 'th-large', label: 'Dashboard' }];
+  
+  if (currentUser.role === 'super_admin') {
+    items.push({ id: 'stores', icon: 'store', label: 'Store Accounts' });
+  } else if (currentUser.role === 'pms_admin') {
+    items.push({ id: 'inventory', icon: 'pills', label: 'Store Inventory' });
+    items.push({ id: 'externalOrders', icon: 'mobile-alt', label: 'App Prescriptions' });
+    items.push({ id: 'staff', icon: 'users', label: 'Store Employees' });
+    items.push({ id: 'attendance_admin', icon: 'clock', label: 'GPS Attendance Monitor' });
+  } else {
+    items.push({ id: 'inventory', icon: 'pills', label: 'Store Inventory' });
+    items.push({ id: 'dispensing', icon: 'prescription-bottle-alt', label: 'POS Dispensing' });
+    items.push({ id: 'externalOrders', icon: 'mobile-alt', label: 'App Prescriptions' });
+    items.push({ id: 'patients', icon: 'user-injured', label: 'Medical Records' });
+    items.push({ id: 'attendance_emp', icon: 'clock', label: 'GPS Timecard Clock' });
+  }
+  nav.innerHTML = items.map(item => `<div class="nav-item ${currentView === item.id ? 'active' : ''}" onclick="navigateTo('${item.id}')"><i class="fas fa-${item.icon}"></i><span>${item.label}</span></div>`).join('');
+}
+
+function renderSMSSidebar() {
+  const nav = $('smsSidebarNav');
+  let items = [{ id: 'dashboard', icon: 'th-large', label: 'Dashboard' }];
+
+  if (currentUser.role === 'super_admin') {
+    items.push({ id: 'companies', icon: 'building', label: 'Supplier Accounts' });
+  } else if (currentUser.role === 'sms_admin') {
+    items.push({ id: 'catalog', icon: 'boxes', label: 'Wholesale Catalog' });
+    items.push({ id: 'orders', icon: 'shopping-cart', label: 'Wholesale Orders' });
+    items.push({ id: 'customers', icon: 'store', label: 'Retailer Customers' });
+    items.push({ id: 'staff', icon: 'users', label: 'Company Employees' });
+    items.push({ id: 'attendance_admin', icon: 'clock', label: 'GPS Attendance Monitor' });
+  } else {
+    items.push({ id: 'catalog', icon: 'boxes', label: 'Wholesale Catalog' });
+    items.push({ id: 'orders', icon: 'shopping-cart', label: 'Fulfillment Orders' });
+    items.push({ id: 'attendance_emp', icon: 'clock', label: 'GPS Timecard Clock' });
+  }
+  nav.innerHTML = items.map(item => `<div class="nav-item ${currentView === item.id ? 'active' : ''}" onclick="navigateTo('${item.id}')"><i class="fas fa-${item.icon}"></i><span>${item.label}</span></div>`).join('');
+}
+
+function navigateTo(v) {
+  currentView = v;
+  if(currentSystem === 'pms') {
+    renderPMSSidebar();
+    renderPMSView(v);
+  } else {
+    renderSMSSidebar();
+    renderSMSView(v);
+  }
+}
+
+// GPS CLOCK IN / CLOCK OUT PROCESSOR
+function processGpsClockAction(actionType) {
+  const facility = currentSystem === 'pms' ? currentStore : currentCompany;
+  showToast('Connecting to GPS satellites...', 'info');
+
+  if (!navigator.geolocation) {
+    showToast('Geolocation is not supported by your browser', 'error'); return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const userLat = pos.coords.latitude;
+      const userLng = pos.coords.longitude;
+      const distance = calculateDistanceMeters(userLat, userLng, facility.lat, facility.lng);
+
+      if (distance > facility.radiusMeters) {
+        showToast(`Clock ${actionType.toUpperCase()} Denied: You are ${distance}m away. Max geofence is ${facility.radiusMeters}m.`, 'error', 'Out of Bounds');
+        return;
+      }
+
+      let activeLog = attendanceLogs.find(l => l.userId === currentUser.id && l.status === 'clocked_in');
+
+      if (actionType === 'in') {
+        if (activeLog) { showToast('Already clocked in', 'error'); return; }
+        attendanceLogs.unshift({
+          id: 'LOG' + (attendanceLogs.length + 1),
+          userId: currentUser.id,
+          userName: currentUser.name,
+          role: currentUser.role,
+          storeId: facility.id,
+          system: currentSystem,
+          clockInTime: new Date().toISOString(),
+          clockOutTime: null,
+          distanceMeters: distance,
+          status: 'clocked_in'
+        });
+        showToast(`Clocked IN verified (${distance}m from ${facility.name})`, 'success');
+      } else {
+        if (!activeLog) { showToast('No active clock-in record found', 'error'); return; }
+        activeLog.clockOutTime = new Date().toISOString();
+        activeLog.status = 'clocked_out';
+        showToast(`Clocked OUT verified (${distance}m from ${facility.name})`, 'success');
+      }
+
+      navigateTo(currentView);
+    },
+    (err) => {
+      showToast('GPS Location Access Denied or Timed Out', 'error', 'GPS Error');
+    },
+    { enableHighAccuracy: true, timeout: 8000 }
+  );
+}
+
+function renderClockWidget() {
+  const activeLog = attendanceLogs.find(l => l.userId === currentUser.id && l.status === 'clocked_in');
+  const facility = currentSystem === 'pms' ? currentStore : currentCompany;
+
+  return `
+    <div class="clock-widget">
+      <div class="clock-widget-info">
+        <h3><i class="fas fa-satellite" style="color:var(--info)"></i> Geofenced Timecard (${facility.name})</h3>
+        <p>GPS Coordinates: <strong>${facility.lat}, ${facility.lng}</strong> | Geofence Radius: <strong>${facility.radiusMeters}m</strong></p>
+      </div>
+      <div class="clock-status-box">
+        ${activeLog ? `
+          <span class="badge badge-success"><i class="fas fa-check-circle"></i> Clocked In (${new Date(activeLog.clockInTime).toLocaleTimeString()})</span>
+          <button class="btn btn-danger" onclick="processGpsClockAction('out')"><i class="fas fa-sign-out-alt"></i> Clock Out</button>
+        ` : `
+          <span class="badge badge-danger"><i class="fas fa-times-circle"></i> Off Duty</span>
+          <button class="btn btn-success" onclick="processGpsClockAction('in')"><i class="fas fa-sign-in-alt"></i> Clock In</button>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+// DOCTOR APP ORDER DISPATCH SYNCHRONIZER
+function openDoctorAppOrderModal() {
+  openModal('Dispatch Doctor Order / Prescription (iDoctorAccess App)', `
+    <div class="form-grid">
+      <div class="form-group"><label>Patient Name</label><input type="text" id="docPatient" class="form-control" value="Sarah Jenkins" required></div>
+      <div class="form-group"><label>Patient Phone</label><input type="text" id="docPhone" class="form-control" value="+234-803-999-8888"></div>
+      <div class="form-group"><label>Doctor Name</label><input type="text" id="docDoctor" class="form-control" value="Dr. Oluwaseun Adeyemi" required></div>
+      <div class="form-group"><label>Hospital / Clinic</label><input type="text" id="docHospital" class="form-control" value="Lagos University Teaching Hospital"></div>
+      <div class="form-group"><label>Order Category</label>
+        <select id="docCategory" class="form-control" onchange="updateDoctorItemOptions()">
+          <option value="Prescription">Prescription Medication (PMS Sync)</option>
+          <option value="Medical Device">Medical Device / Equipment (SMS Wholesaler Sync)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Select Item</label><select id="docItem" class="form-control"></select></div>
+      <div class="form-group"><label>Quantity</label><input type="number" id="docQty" class="form-control" value="2" min="1"></div>
+    </div>
+  `, `<button class="btn btn-secondary" onclick="closeModalDirect()">Cancel</button><button class="btn btn-primary" onclick="submitDoctorAppOrder()"><i class="fas fa-paper-plane"></i> Dispatch to Both Workstreams</button>`);
+  
+  updateDoctorItemOptions();
+}
+
+function updateDoctorItemOptions() {
+  const cat = $('docCategory').value;
+  const select = $('docItem');
+  select.innerHTML = '';
+
+  if (cat === 'Prescription') {
+    pmsInventory.forEach(i => {
+      select.innerHTML += `<option value="PMS_${i.id}" data-name="${i.name}" data-price="${i.retailPrice}">${i.name} - ${formatCurrency(i.retailPrice)}</option>`;
+    });
+  } else {
+    smsCatalog.forEach(p => {
+      select.innerHTML += `<option value="SMS_${p.id}" data-name="${p.name}" data-price="${p.retailPrice}">${p.name} - ${formatCurrency(p.retailPrice)}</option>`;
+    });
+  }
+}
+
+function submitDoctorAppOrder() {
+  const patientName = $('docPatient').value.trim();
+  const doctorName = $('docDoctor').value.trim();
+  const hospitalName = $('docHospital').value.trim();
+  const orderType = $('docCategory').value;
+  const selectOpt = $('docItem').options[$('docItem').selectedIndex];
+  const qty = parseInt($('docQty').value) || 1;
+
+  if (!patientName || !doctorName || !selectOpt) return;
+
+  const itemName = selectOpt.dataset.name;
+  const unitPrice = parseFloat(selectOpt.dataset.price);
+  const total = unitPrice * qty;
+  const refCode = 'IDOCTOR-APP-' + Math.floor(1000 + Math.random() * 9000);
+
+  // 1. PMS WORKSTREAM UPDATE
+  pmsExternalOrders.unshift({
+    id: 'EO' + (pmsExternalOrders.length + 1),
+    orderRef: refCode,
+    orderType: orderType,
+    source: 'iDoctorAccess App',
+    patientName: patientName,
+    patientPhone: $('docPhone').value,
+    doctorName: doctorName,
+    hospitalName: hospitalName,
+    items: [{ itemId: selectOpt.value, name: itemName, qty: qty, unitPrice: unitPrice }],
+    total: total,
+    status: 'pending',
+    orderDate: new Date().toISOString(),
+    pickupType: 'delivery'
+  });
+
+  pmsDispensingRecords.unshift({
+    id: 'DR' + (pmsDispensingRecords.length + 1),
+    patientName: patientName,
+    patientPhone: $('docPhone').value,
+    items: [{ itemId: selectOpt.value, name: itemName, qty: qty, unitPrice: unitPrice }],
+    total: total,
+    paymentMethod: 'iDoctorAccess App',
+    status: 'pending',
+    date: new Date().toISOString(),
+    dispensedBy: 'Prescribed by ' + doctorName,
+    receiptNo: 'RX-' + refCode
+  });
+
+  // 2. SMS WORKSTREAM UPDATE
+  smsOrders.unshift({
+    id: 'SO' + (smsOrders.length + 1),
+    customerId: 'C1',
+    companyId: 'SC1',
+    doctorOrderRef: refCode,
+    orderType: orderType,
+    items: [{ productId: selectOpt.value, name: itemName, qty: qty, unitPrice: unitPrice }],
+    total: total,
+    status: 'pending',
+    orderDate: new Date().toISOString(),
+    paymentStatus: 'unpaid',
+    invoiceNo: 'INV-' + refCode
+  });
+
+  closeModalDirect();
+  showToast(`Order #${refCode} synchronized across PMS & SMS!`, 'success');
+
+  if (currentSystem === 'pms') navigateTo('externalOrders');
+  else navigateTo('orders');
+}
+
+// PMS VIEWS
+function renderPMSView(v) {
+  const mc = $('pmsMainContent');
+  if(v === 'dashboard') {
+    const storeItems = pmsInventory.filter(i => i.storeId === currentStore.id);
+    const lowStock = storeItems.filter(i => i.stock <= i.reorderPoint);
+    const pendingExt = pmsExternalOrders.filter(o => o.status === 'pending');
+    const totalCost = storeItems.reduce((s,i) => s + (i.stock * i.purchasePrice), 0);
+    const totalRetail = storeItems.reduce((s,i) => s + (i.stock * i.retailPrice), 0);
+
+    mc.innerHTML = `
+      <div class="page-header"><h2>Pharmacy Control Panel</h2></div>
+      ${currentUser.role !== 'super_admin' ? renderClockWidget() : ''}
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Store SKUs</div><div class="kpi-value">${storeItems.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Inventory Cost</div><div class="kpi-value">${formatCurrency(totalCost)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Est. Retail Value</div><div class="kpi-value">${formatCurrency(totalRetail)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pending App Orders</div><div class="kpi-value" style="color:var(--warning-dark);">${pendingExt.length}</div></div>
+      </div>
+      <div class="quick-actions">
+        <button class="quick-action-btn" onclick="openDoctorAppOrderModal()"><i class="fas fa-mobile-alt" style="color:var(--primary)"></i> Simulate iDoctor App Order</button>
+        <button class="quick-action-btn" onclick="navigateTo('dispensing')"><i class="fas fa-cash-register" style="color:var(--success)"></i> POS Walk-In Checkout</button>
+      </div>`;
+  } else if(v === 'inventory') {
+    const storeItems = pmsInventory.filter(i => i.storeId === currentStore.id);
+    const meds = storeItems.filter(i => i.category === 'medication');
+    const nonMeds = storeItems.filter(i => i.category === 'non_medication');
+
+    mc.innerHTML = `
+      <div class="page-header">
+        <h2>Pharmacy Inventory Management</h2>
+        <button class="btn btn-success" onclick="openAddPmsItemModal()"><i class="fas fa-plus"></i> Add Item</button>
+      </div>
+      <div class="card"><div class="card-header"><h3>Medications (${meds.length})</h3></div>
+      <div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Code</th><th>Name</th><th>Stock</th><th>Cost Price</th><th>Retail Price</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${meds.map(i => `<tr>
+            <td>${i.code}</td>
+            <td><strong>${i.name}</strong><br><span class="td-meta">Batch: ${i.batchNumber}</span></td>
+            <td><span class="${i.stock <= i.reorderPoint ? 'status inactive' : 'status active'}">${i.stock} ${i.unit}</span></td>
+            <td>${formatCurrency(i.purchasePrice)}</td>
+            <td>${formatCurrency(i.retailPrice)}</td>
+            <td><button class="btn btn-sm btn-primary" onclick="quickRestockPms('${i.id}')">Restock</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>
+
+      <div class="card"><div class="card-header"><h3>Non-Medication & Devices (${nonMeds.length})</h3></div>
+      <div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Code</th><th>Name</th><th>Subcategory</th><th>Stock</th><th>Retail Price</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${nonMeds.map(i => `<tr>
+            <td>${i.code}</td>
+            <td><strong>${i.name}</strong></td>
+            <td>${i.subcategory}</td>
+            <td>${i.stock} ${i.unit}</td>
+            <td>${formatCurrency(i.retailPrice)}</td>
+            <td><button class="btn btn-sm btn-primary" onclick="quickRestockPms('${i.id}')">Restock</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  } else if(v === 'dispensing') {
+    mc.innerHTML = `
+      <div class="page-header"><h2>Walk-in POS Dispensing Terminal</h2></div>
+      <div class="card"><div class="card-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Patient Name</label><input type="text" id="posPatient" class="form-control" value="Walk-in Customer"></div>
+          <div class="form-group"><label>Select Item</label><select id="posItem" class="form-control">${pmsInventory.map(i => `<option value="${i.id}">${i.name} (${formatCurrency(i.retailPrice)})</option>`).join('')}</select></div>
+          <div class="form-group"><label>Quantity</label><input type="number" id="posQty" class="form-control" value="1" min="1"></div>
+        </div>
+        <button class="btn btn-success" style="margin-top:10px;" onclick="completeWalkInDispense()"><i class="fas fa-check"></i> Process POS & Print Receipt</button>
+      </div></div>`;
+  } else if(v === 'externalOrders') {
+    mc.innerHTML = `
+      <div class="page-header">
+        <h2>App Prescriptions & Direct Orders</h2>
+        <button class="btn btn-primary" onclick="openDoctorAppOrderModal()"><i class="fas fa-plus"></i> Simulate Doctor Order</button>
+      </div>
+      <div class="card"><div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Ref Code</th><th>Type</th><th>Patient</th><th>Doctor</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          ${pmsExternalOrders.map(o => `<tr>
+            <td><strong>${o.orderRef}</strong></td>
+            <td><span class="badge badge-purple">${o.orderType || 'Prescription'}</span></td>
+            <td>${o.patientName}</td>
+            <td>${o.doctorName}</td>
+            <td>${formatCurrency(o.total)}</td>
+            <td><span class="status ${o.status}">${o.status}</span></td>
+            <td>${o.status === 'pending' ? `<button class="btn btn-sm btn-success" onclick="dispenseExternalOrder('${o.id}')">Dispense</button>` : 'Fulfilled'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  } else if(v === 'patients') {
+    mc.innerHTML = `
+      <div class="page-header"><h2>Patient Medical Records</h2></div>
+      <div class="card"><div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Patient</th><th>Phone</th><th>Dispensed Summary</th><th>Total Value</th></tr></thead>
+        <tbody>
+          ${pmsDispensingRecords.map(r => `<tr>
+            <td><strong>${r.patientName}</strong></td>
+            <td>${r.patientPhone || 'N/A'}</td>
+            <td>${r.items.map(i=>i.name).join(', ')}</td>
+            <td>${formatCurrency(r.total)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  } else if(v === 'attendance_admin' || v === 'attendance_emp') {
+    const logs = attendanceLogs.filter(l => l.storeId === currentStore.id);
+    mc.innerHTML = `
+      <div class="page-header"><h2>Employee Geofenced Attendance (${currentStore.name})</h2></div>
+      ${renderClockWidget()}
+      <div class="card"><div class="card-header"><h3>Timecard Log History</h3></div>
+      <div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Employee</th><th>Role</th><th>Clock In</th><th>Clock Out</th><th>GPS Proximity</th><th>Status</th></tr></thead>
+        <tbody>
+          ${logs.map(l => `<tr>
+            <td><strong>${l.userName}</strong></td>
+            <td>${l.role.toUpperCase()}</td>
+            <td>${new Date(l.clockInTime).toLocaleString()}</td>
+            <td>${l.clockOutTime ? new Date(l.clockOutTime).toLocaleString() : 'Active Shift'}</td>
+            <td>${l.distanceMeters}m from store</td>
+            <td><span class="status ${l.status}">${l.status.replace('_',' ').toUpperCase()}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  } else if(v === 'stores') {
+    mc.innerHTML = `
+      <div class="page-header">
+        <h2>Pharmacy Store Accounts (Super Admin)</h2>
+        <button class="btn btn-success" onclick="openAddStoreModal()"><i class="fas fa-plus"></i> Create Store Account</button>
+      </div>
+      <div class="card"><div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Store Name</th><th>Location</th><th>GPS Coordinates</th><th>Geofence</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${pmsStores.map(s => `<tr>
+            <td><strong>${s.name}</strong></td>
+            <td>${s.location}</td>
+            <td>${s.lat}, ${s.lng}</td>
+            <td>${s.radiusMeters}m</td>
+            <td><button class="btn btn-sm btn-danger" onclick="removeStoreAccount('${s.id}')">Remove Store</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  } else if(v === 'staff') {
+    const staff = pmsUsers.filter(u => u.storeId === currentStore.id && u.role !== 'super_admin');
+    mc.innerHTML = `
+      <div class="page-header">
+        <h2>Store Employee Management (${currentStore.name})</h2>
+        <button class="btn btn-primary" onclick="openAddEmployeeModal('pms')"><i class="fas fa-user-plus"></i> Add Employee</button>
+      </div>
+      <div class="card"><div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Employee Name</th><th>Role</th><th>Email</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${staff.map(u => `<tr>
+            <td><strong>${u.name}</strong></td>
+            <td>${u.role.toUpperCase()}</td>
+            <td>${u.email}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="removeEmployee('pms', '${u.id}')">Remove Staff</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  }
+}
+
+// SMS VIEWS
+function renderSMSView(v) {
+  const mc = $('smsMainContent');
+  if(v === 'dashboard') {
+    mc.innerHTML = `
+      <div class="page-header"><h2>Wholesale Supplier Control Panel</h2></div>
+      ${currentUser.role !== 'super_admin' ? renderClockWidget() : ''}
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Wholesale Products</div><div class="kpi-value">${smsCatalog.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Active Retailers</div><div class="kpi-value">${smsCustomers.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Orders Pipeline</div><div class="kpi-value">${smsOrders.length}</div></div>
+      </div>
+      <div class="quick-actions">
+        <button class="quick-action-btn" onclick="openDoctorAppOrderModal()"><i class="fas fa-mobile-alt" style="color:var(--purple)"></i> Simulate iDoctor App Order Entry</button>
+      </div>`;
+  } else if(v === 'catalog') {
+    mc.innerHTML = `
+      <div class="page-header">
+        <h2>Wholesale Catalog & Devices</h2>
+        <button class="btn btn-purple" onclick="openAddProductModal()"><i class="fas fa-plus"></i> Add Product</button>
+      </div>
+      <div class="inventory-grid">
+        ${smsCatalog.map(p => `
+          <div class="inv-card">
+            <div class="inv-name">${p.name}</div>
+            <div style="font-size:12px;color:var(--gray-500);margin-bottom:6px;">Category: ${p.category} | SKU: ${p.sku}</div>
+            <div style="display:flex;gap:10px;margin-bottom:10px;">
+              <div class="price-tag"><div class="label">Wholesale</div><div class="value">${formatCurrency(p.wholesalePrice)}</div></div>
+              <div class="price-tag"><div class="label">Retail SRP</div><div class="value">${formatCurrency(p.retailPrice)}</div></div>
+            </div>
+            <div class="inv-stock">${p.stockAvailable} ${p.unit} in warehouse</div>
+          </div>
+        `).join('')}
+      </div>`;
+  } else if(v === 'orders') {
+    mc.innerHTML = `
+      <div class="page-header">
+        <h2>Fulfillment & App Orders Pipeline</h2>
+        <button class="btn btn-purple" onclick="openDoctorAppOrderModal()"><i class="fas fa-plus"></i> Simulate App Order</button>
+      </div>
+      <div class="card"><div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Invoice / Ref</th><th>Order Type</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${smsOrders.map(o => `<tr>
+            <td><strong>${o.invoiceNo}</strong></td>
+            <td><span class="badge badge-purple">${o.orderType || 'Medical Supply'}</span></td>
+            <td>${formatCurrency(o.total)}</td>
+            <td><span class="status ${o.status}">${o.status}</span></td>
+            <td>${o.status === 'pending' ? `<button class="btn btn-sm btn-success" onclick="shipSmsOrder('${o.id}')">Ship Order</button>` : 'Fulfilled'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  } else if(v === 'customers') {
+    mc.innerHTML = `
+      <div class="page-header"><h2>Retailer Customers</h2></div>
+      <div class="card"><div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Business Name</th><th>Type</th><th>Location</th><th>Credit Limit</th></tr></thead>
+        <tbody>
+          ${smsCustomers.map(c => `<tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.type.toUpperCase()}</td>
+            <td>${c.location}</td>
+            <td>${formatCurrency(c.creditLimit)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  } else if(v === 'attendance_admin' || v === 'attendance_emp') {
+    const logs = attendanceLogs.filter(l => l.storeId === currentCompany.id);
+    mc.innerHTML = `
+      <div class="page-header"><h2>Employee Geofenced Attendance (${currentCompany.name})</h2></div>
+      ${renderClockWidget()}
+      <div class="card"><div class="card-header"><h3>Timecard Log History</h3></div>
+      <div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Employee</th><th>Role</th><th>Clock In</th><th>Clock Out</th><th>GPS Proximity</th><th>Status</th></tr></thead>
+        <tbody>
+          ${logs.map(l => `<tr>
+            <td><strong>${l.userName}</strong></td>
+            <td>${l.role.toUpperCase()}</td>
+            <td>${new Date(l.clockInTime).toLocaleString()}</td>
+            <td>${l.clockOutTime ? new Date(l.clockOutTime).toLocaleString() : 'Active Shift'}</td>
+            <td>${l.distanceMeters}m from site</td>
+            <td><span class="status ${l.status}">${l.status.replace('_',' ').toUpperCase()}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  } else if(v === 'companies') {
+    mc.innerHTML = `
+      <div class="page-header">
+        <h2>Supplier Accounts (Super Admin)</h2>
+        <button class="btn btn-purple" onclick="openAddCompanyModal()"><i class="fas fa-plus"></i> Create Supplier Account</button>
+      </div>
+      <div class="card"><div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Company Name</th><th>Location</th><th>GPS Coordinates</th><th>Geofence</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${smsCompanies.map(c => `<tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.location}</td>
+            <td>${c.lat}, ${c.lng}</td>
+            <td>${c.radiusMeters}m</td>
+            <td><button class="btn btn-sm btn-danger" onclick="removeCompanyAccount('${c.id}')">Remove Company</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  } else if(v === 'staff') {
+    const staff = smsUsers.filter(u => u.companyId === currentCompany.id && u.role !== 'super_admin');
+    mc.innerHTML = `
+      <div class="page-header">
+        <h2>Supplier Staff Management (${currentCompany.name})</h2>
+        <button class="btn btn-purple" onclick="openAddEmployeeModal('sms')"><i class="fas fa-user-plus"></i> Add Employee</button>
+      </div>
+      <div class="card"><div class="card-body p-0"><table class="data-table">
+        <thead><tr><th>Employee Name</th><th>Role</th><th>Email</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${staff.map(u => `<tr>
+            <td><strong>${u.name}</strong></td>
+            <td>${u.role.toUpperCase()}</td>
+            <td>${u.email}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="removeEmployee('sms', '${u.id}')">Remove Staff</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>`;
+  }
+}
+
+// INVENTORY & ORDER ACTIONS
+function completeWalkInDispense() {
+  const patient = $('posPatient').value || 'Walk-in Customer';
+  const item = getPMSItem($('posItem').value);
+  const qty = parseInt($('posQty').value) || 1;
+  const total = item.retailPrice * qty;
+
+  item.stock = Math.max(0, item.stock - qty);
+  const rec = { id: 'DR' + (pmsDispensingRecords.length + 1), patientName: patient, items: [{ itemId: item.id, name: item.name, qty, unitPrice: item.retailPrice }], total, paymentMethod: 'cash', status: 'completed', date: new Date().toISOString(), dispensedBy: currentUser.name, receiptNo: receiptNum() };
+  pmsDispensingRecords.unshift(rec);
+
+  openModal('Thermal POS Receipt', `
+    <div class="receipt">
+      <div class="receipt-header"><h4>${currentStore.name}</h4><p>${rec.receiptNo}</p></div>
+      <div class="receipt-row"><span>Patient:</span><span>${rec.patientName}</span></div>
+      <div class="receipt-row"><span>Item:</span><span>${qty}x ${item.name}</span></div>
+      <div class="receipt-row total"><span>TOTAL:</span><span>${formatCurrency(total)}</span></div>
+    </div>
+  `, `<button class="btn btn-secondary" onclick="closeModalDirect();navigateTo('dispensing');">Close</button>`);
+}
+
+function dispenseExternalOrder(oid) {
+  const o = pmsExternalOrders.find(x => x.id === oid);
+  if(o) { o.status = 'dispensed'; showToast('Prescription dispensed'); navigateTo('externalOrders'); }
+}
+
+function shipSmsOrder(oid) {
+  const o = smsOrders.find(x => x.id === oid);
+  if(o) { o.status = 'shipped'; showToast('Order shipped'); navigateTo('orders'); }
+}
+
+function openAddPmsItemModal() {
+  openModal('Add Pharmacy Inventory Item', `
+    <div class="form-group"><label>Item Name</label><input type="text" id="invName" class="form-control" required></div>
+    <div class="form-group"><label>Category</label><select id="invCat" class="form-control"><option value="medication">Medication</option><option value="non_medication">Non-Medication / Device</option></select></div>
+    <div class="form-group"><label>Retail Price (₦)</label><input type="number" id="invPrice" class="form-control" value="500"></div>
+    <div class="form-group"><label>Initial Stock</label><input type="number" id="invStock" class="form-control" value="100"></div>
+  `, `<button class="btn btn-success" onclick="savePmsItem()">Add Item</button>`);
+}
+
+function savePmsItem() {
+  const name = $('invName').value;
+  if(name) {
+    pmsInventory.push({ id: 'PM' + (pmsInventory.length + 1), name, code: 'SKU-' + Date.now().toString().slice(-4), category: $('invCat').value, subcategory: 'General', stock: parseInt($('invStock').value)||100, maxStock: 200, unit: 'Units', reorderPoint: 20, purchasePrice: 250, retailPrice: parseFloat($('invPrice').value)||500, storeId: currentStore.id, expiryDate: '2028-01-01', batchNumber: 'B' + Date.now().toString().slice(-4) });
+    closeModalDirect(); showToast('Inventory updated'); navigateTo('inventory');
+  }
+}
+
+function quickRestockPms(iid) {
+  const i = getPMSItem(iid);
+  openModal('Restock ' + i.name, `
+    <div class="form-group"><label>Quantity</label><input type="number" id="rstQty" class="form-control" value="50"></div>
+  `, `<button class="btn btn-success" onclick="confirmRestockPms('${iid}')">Save</button>`);
+}
+
+function confirmRestockPms(iid) {
+  const i = getPMSItem(iid);
+  i.stock += parseInt($('rstQty').value) || 0;
+  closeModalDirect(); showToast('Restocked successfully'); navigateTo('inventory');
+}
+
+function openAddProductModal() {
+  openModal('Add Wholesale Product', `
+    <div class="form-group"><label>Product Name</label><input type="text" id="smsName" class="form-control" required></div>
+    <div class="form-group"><label>Category</label><select id="smsCat" class="form-control"><option>Medical Device</option><option>Medical Supply</option></select></div>
+    <div class="form-group"><label>Wholesale Price (₦)</label><input type="number" id="smsPrice" class="form-control" value="5000"></div>
+    <div class="form-group"><label>Stock Quantity</label><input type="number" id="smsStock" class="form-control" value="200"></div>
+  `, `<button class="btn btn-purple" onclick="saveSmsProduct()">Save Product</button>`);
+}
+
+function saveSmsProduct() {
+  const name = $('smsName').value;
+  if(name) {
+    smsCatalog.push({ id: 'SP' + (smsCatalog.length + 1), companyId: currentCompany.id, name, category: $('smsCat').value, wholesalePrice: parseFloat($('smsPrice').value)||5000, retailPrice: 7500, minOrderQty: 5, stockAvailable: parseInt($('smsStock').value)||200, unit: 'units', description: '', sku: 'SKU-' + Date.now().toString().slice(-4) });
+    closeModalDirect(); showToast('Wholesale product added'); navigateTo('catalog');
+  }
+}
+
+// SUPER ADMIN & STORE ADMIN ACCOUNTS & EMPLOYEES
+function openAddStoreModal() {
+  openModal('Create Store Account (Super Admin)', `
+    <div class="form-group"><label>Store Name</label><input type="text" id="nsName" class="form-control" required></div>
+    <div class="form-group"><label>Location</label><input type="text" id="nsLoc" class="form-control" required></div>
+    <div class="form-group"><label>Latitude</label><input type="number" step="0.0001" id="nsLat" class="form-control" value="6.4500"></div>
+    <div class="form-group"><label>Longitude</label><input type="number" step="0.0001" id="nsLng" class="form-control" value="3.4700"></div>
+    <div class="form-group"><label>Geofence Radius (Meters)</label><input type="number" id="nsRad" class="form-control" value="300"></div>
+  `, `<button class="btn btn-success" onclick="saveStoreAccount()">Create Store</button>`);
+}
+
+function saveStoreAccount() {
+  const name = $('nsName').value;
+  if(name) {
+    pmsStores.push({ id: 'PS' + (pmsStores.length + 1), name, location: $('nsLoc').value||'Lagos', license: 'PHARM-NEW', status: 'active', lat: parseFloat($('nsLat').value)||6.4500, lng: parseFloat($('nsLng').value)||3.4700, radiusMeters: parseInt($('nsRad').value)||300 });
+    closeModalDirect(); showToast('Store Account Created'); navigateTo('stores');
+  }
+}
+
+function removeStoreAccount(sid) {
+  pmsStores = pmsStores.filter(s => s.id !== sid);
+  showToast('Store Account Removed', 'error'); navigateTo('stores');
+}
+
+function openAddCompanyModal() {
+  openModal('Create Supplier Account (Super Admin)', `
+    <div class="form-group"><label>Company Name</label><input type="text" id="ncName" class="form-control" required></div>
+    <div class="form-group"><label>Location</label><input type="text" id="ncLoc" class="form-control" required></div>
+    <div class="form-group"><label>Latitude</label><input type="number" step="0.0001" id="ncLat" class="form-control" value="4.8156"></div>
+    <div class="form-group"><label>Longitude</label><input type="number" step="0.0001" id="ncLng" class="form-control" value="7.0498"></div>
+    <div class="form-group"><label>Geofence Radius (Meters)</label><input type="number" id="ncRad" class="form-control" value="300"></div>
+  `, `<button class="btn btn-purple" onclick="saveCompanyAccount()">Create Company</button>`);
+}
+
+function saveCompanyAccount() {
+  const name = $('ncName').value;
+  if(name) {
+    smsCompanies.push({ id: 'SC' + (smsCompanies.length + 1), name, location: $('ncLoc').value||'Port Harcourt', license: 'SUP-NEW', status: 'active', lat: parseFloat($('ncLat').value)||4.8156, lng: parseFloat($('ncLng').value)||7.0498, radiusMeters: parseInt($('ncRad').value)||300 });
+    closeModalDirect(); showToast('Company Account Created'); navigateTo('companies');
+  }
+}
+
+function removeCompanyAccount(cid) {
+  smsCompanies = smsCompanies.filter(c => c.id !== cid);
+  showToast('Company Account Removed', 'error'); navigateTo('companies');
+}
+
+function openAddEmployeeModal(sys) {
+  openModal(`Add Employee (Store Admin)`, `
+    <div class="form-group"><label>Employee Name</label><input type="text" id="empName" class="form-control" required></div>
+    <div class="form-group"><label>Email</label><input type="email" id="empEmail" class="form-control" required></div>
+    <div class="form-group"><label>Role</label>
+      <select id="empRole" class="form-control">
+        ${sys === 'pms' ? `<option value="pharmacist">Pharmacist</option><option value="pharmacy_tech">Pharmacy Tech</option><option value="store_manager">Store Manager</option>` : `<option value="sales_rep">Sales Representative</option><option value="warehouse_mgr">Warehouse Manager</option><option value="accountant">Accountant</option>`}
+      </select>
+    </div>
+  `, `<button class="btn btn-primary" onclick="saveEmployee('${sys}')">Add Employee</button>`);
+}
+
+function saveEmployee(sys) {
+  const name = $('empName').value;
+  const email = $('empEmail').value;
+  const role = $('empRole').value;
+
+  if(!name || !email) return;
+
+  if(sys === 'pms') pmsUsers.push({ id: 'PU' + (pmsUsers.length + 1), name, email, role, storeId: currentStore.id, initials: 'EM', status: 'active', password: 'pms123' });
+  else smsUsers.push({ id: 'SU' + (smsUsers.length + 1), name, email, role, companyId: currentCompany.id, initials: 'EM', status: 'active', password: 'sms123' });
+
+  closeModalDirect(); showToast(`Employee ${name} added`); navigateTo('staff');
+}
+
+function removeEmployee(sys, uid) {
+  if(sys === 'pms') pmsUsers = pmsUsers.filter(u => u.id !== uid);
+  else smsUsers = smsUsers.filter(u => u.id !== uid);
+  showToast('Employee removed', 'error'); navigateTo('staff');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  showLanding();
+});
+</script>
+</body>
+</html>
